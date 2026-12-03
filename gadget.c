@@ -1,0 +1,68 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/utsname.h>
+#include <string.h>
+
+/* Definitions for operating systems: https://github.com/cpredef/predef/blob/master/OperatingSystems.md */
+
+#define MAX_STRING_LENGTH 256
+#define START_BOLD_TEXT "\033[1m"
+#define END_BOLD_TEXT "\033[0m"
+
+/* Get the current account's username */
+const char *get_username(void)
+{
+    return getenv("USER");
+}
+
+/* Get the current shell */
+const char *get_shell(void)
+{
+    const char *shell;
+    shell = getenv("TERM_PROGRAM");
+    // Convert the shell name to a cleaner version
+    if (strcmp(shell, "ghostty") == 0)
+    {
+        return "Ghostty";
+    }
+    else if (strcmp(shell, "Apple_Terminal") == 0)
+    {
+        return "Apple Terminal";
+    }
+    else if (strcmp(shell, "vscode") == 0)
+    {
+        return "Visual Studio Code";
+    }
+    else
+    {
+        return shell;
+    }
+}
+
+int main(void)
+{
+    // Check system information with uname and cache it
+    struct utsname uts;
+    uname(&uts);
+    // Show username and system name
+    const char *username;
+    username = get_username();
+    printf("\n%s%s@%s%s", START_BOLD_TEXT, username, uts.nodename, END_BOLD_TEXT);
+    // Print divider
+    printf("\n--------");
+    // Show OS name, version, and architecture
+    const char *os_name;
+    os_name = uts.sysname;
+    if (strcmp(os_name, "Darwin") == 0)
+    {
+        os_name = "macOS";
+    }
+    printf("\n%sOS:%s %s %s (%s)", START_BOLD_TEXT, END_BOLD_TEXT, os_name, uts.release, uts.machine);
+    // Show terminal
+    const char *shell;
+    shell = get_shell();
+    printf("\n%sTerminal:%s %s", START_BOLD_TEXT, END_BOLD_TEXT, shell);
+    // Exit
+    printf("\n\n");
+    return 0;
+}

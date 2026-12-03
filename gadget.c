@@ -39,6 +39,32 @@ const char *get_shell(void)
     }
 }
 
+/* Get the current model name */
+int get_computer_model(char *buffer, size_t size)
+{
+#if defined(__linux__)
+    FILE *fptr = NULL;
+    fptr = fopen("/sys/devices/virtual/dmi/id/product_name", "r");
+    if (fptr == NULL)
+    {
+        return -1;
+    }
+    fgets(buffer, size, fptr);
+    fclose(fptr);
+    size_t len = strlen(buffer);
+    /* Remove newline character if present */
+    if (len > 0 && buffer[len - 1] == '\n')
+    {
+        buffer[len - 1] = '\0';
+    }
+    return 0;
+#else
+    /* TODO: macOS can read from: system_profiler SPHardwareDataType | grep "Model Name" */
+    strncpy(buffer, "Model Name Unknown", size - 1);
+    return 0;
+#endif
+}
+
 int main(void)
 {
     // Check system information with uname and cache it
@@ -58,6 +84,10 @@ int main(void)
         os_name = "macOS";
     }
     printf("\n%sOS:%s %s %s (%s)", START_BOLD_TEXT, END_BOLD_TEXT, os_name, uts.release, uts.machine);
+    // Show computer model
+    char model[MAX_STRING_LENGTH];
+    get_computer_model(model, sizeof(model));
+    printf("\n%sHost:%s %s", START_BOLD_TEXT, END_BOLD_TEXT, model);
     // Show terminal
     const char *shell;
     shell = get_shell();

@@ -57,3 +57,5 @@ dkms.conf
 
 # Other
 .DS_Store
+.Trash*
+.fuse*

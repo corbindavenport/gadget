@@ -71,6 +71,7 @@ void get_os_name(char *dest)
 #endif
 
 /* Get the operating system's version */
+/* TODO: This reports the kernel version on macOS, which doesn't match the OS version on older releases, that needs sw_vers -productVersion */
 #if defined(__linux__) || defined(__APPLE__)
 void get_os_version(char *dest)
 {

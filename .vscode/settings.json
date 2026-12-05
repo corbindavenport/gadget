@@ -1,0 +1,6 @@
+{
+    "C_Cpp.default.includePath": [
+        "${default}",
+        "/opt/homebrew/share/cc65/include"
+    ]
+}

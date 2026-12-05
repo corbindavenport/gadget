@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/utsname.h>
+#if defined(__CC65__)
+#include <conio.h>
+#endif
 
 /* Definitions for operating systems: https://github.com/cpredef/predef/blob/master/OperatingSystems.md */
 
@@ -70,18 +73,17 @@ void get_os_name(char *dest)
 }
 #endif
 
-/* Get the operating system's version */
-/* TODO: This reports the kernel version on macOS, which doesn't match the OS version on older releases, that needs sw_vers -productVersion */
+/* Get the kernel's version */
 #if defined(__linux__) || defined(__APPLE__)
-void get_os_version(char *dest)
+void get_kernel_version(char *dest)
 {
     strncpy(dest, uts.release, MAX_STRING_LENGTH - 1);
     dest[MAX_STRING_LENGTH - 1] = '\0';
 }
 #else
-void get_os_version(char *dest)
+void get_kernel_version(char *dest)
 {
-    strncpy(dest, "", MAX_STRING_LENGTH - 1);
+    strncpy(dest, "Unknown", MAX_STRING_LENGTH - 1);
     dest[MAX_STRING_LENGTH - 1] = '\0';
 }
 #endif
@@ -112,7 +114,9 @@ void get_device_name(char *dest)
     {
         strncpy(dest, "Unknown device", MAX_STRING_LENGTH - 1);
         dest[MAX_STRING_LENGTH - 1] = '\0';
-    } else {
+    }
+    else
+    {
         fgets(temp, sizeof(temp), fptr);
         fclose(fptr);
         strncpy(dest, temp, MAX_STRING_LENGTH - 1);
@@ -164,10 +168,10 @@ int main(void)
     char user_name[MAX_STRING_LENGTH];
     char host_name[MAX_STRING_LENGTH];
     char os_name[MAX_STRING_LENGTH];
-    char os_version[MAX_STRING_LENGTH];
     char os_arch[MAX_STRING_LENGTH];
     char device[MAX_STRING_LENGTH];
     char shell[MAX_STRING_LENGTH];
+    char kernel_version[MAX_STRING_LENGTH];
 /* Initialize uname information on macOS and Linux */
 #if defined(__linux__) || defined(__APPLE__)
     uname(&uts);
@@ -176,16 +180,16 @@ int main(void)
     get_user_name(user_name);
     get_machine_name(host_name);
     get_os_name(os_name);
-    get_os_version(os_version);
     get_os_arch(os_arch);
     get_device_name(device);
     get_shell(shell);
+    get_kernel_version(kernel_version);
     /* Show information */
     printf("\n%s%s@%s%s", START_BOLD_TEXT, user_name, host_name, END_BOLD_TEXT);
     printf("\n--------");
-    printf("\n%sOS:%s %s %s (%s)", START_BOLD_TEXT, END_BOLD_TEXT, os_name, os_version, os_arch);
+    printf("\n%sOS:%s %s (%s)", START_BOLD_TEXT, END_BOLD_TEXT, os_name, os_arch);
     printf("\n%sHost:%s %s", START_BOLD_TEXT, END_BOLD_TEXT, device);
-    printf("\n%sTerminal:%s %s", START_BOLD_TEXT, END_BOLD_TEXT, shell);
+    printf("\n%sKernel:%s %s", START_BOLD_TEXT, END_BOLD_TEXT, kernel_version);
     printf("\n\n");
     return 0;
 }
